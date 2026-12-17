@@ -33,7 +33,7 @@ const forks = new Map([
 export function describe(id, text = '', choice) {
   const item = byId.get(id);
   if (!item) throw new RangeError('辞書にないIDです。まず search_ui_terms で候補を探してください。');
-  const { ja, en, group, definition, related } = item;
+  const { ja, en, group, definition, related, example } = item;
   const fork = forks.get(id);
   const options = fork?.slice(1) ?? [];
   const use = options.findIndex(option => option[2].test(text));
@@ -74,6 +74,7 @@ export function describe(id, text = '', choice) {
   if (direction) params.set('from', direction);
   if (selected) params.set('option', String(variant + 1));
   const preview = 'docs/ui-kotoba.html#' + id + (params.size ? '?' + params : '');
-  return { id, ja, en, group, definition, parts, direction, question, preview,
+  const previewUrl = 'https://kotarosan-dev.github.io/ui-kotoba-mcp/' + preview.slice(preview.indexOf('#'));
+  return { id, ja, en, group, definition, example, parts, direction, question, preview, previewUrl,
     options: options.map(option => option[0]), selected, brief, related };
 }

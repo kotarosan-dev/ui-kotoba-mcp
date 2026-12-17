@@ -1,3 +1,5 @@
+import { extraScene } from './gallery.js';
+
 // Illustrations are made only from constants and dictionary IDs. No request text enters SVG.
 const ink = '#222a50', blue = '#4454ed', pale = '#e7ebfa', grey = '#aeb9d4';
 const white = '#fff', coral = '#ff8264', mint = '#6ad3b0', yellow = '#ffd460';
@@ -197,7 +199,10 @@ function renderBehavior(id) {
       ['カメラ',21,'#247969',122,229],['読書',27,ink,186,99],['散歩',25,blue,338,186],['海',22,ink,125,138],
       ['公園',17,'#247969',336,87],['休日',24,blue,222,263]]
       .map(([word,size,color,x,y],i)=>show(label(x,y,word,size,color),i*85)).join('');
-    default: throw new RangeError('Missing scene: '+id);
+    default: return extraScene(id, {
+      ink, blue, pale, grey, white, coral, mint, yellow, rect, dot, path, line, label, center,
+      group, many, fx, move, show, panel, check, spark, avatar, lines, windowFrame, row,
+    });
   }
 }
 
@@ -215,6 +220,23 @@ export function animateScene(root,reduce) {
     const effects = {
       move: [{ transform:`translate(${x}px,${y}px)`,opacity:0 }, { transform:'translate(0,0)',opacity:1 }],
       fade: [{opacity:0},{opacity:1}],
+      hide: [{opacity:1},{opacity:0}],
+      flash: [{opacity:1},{opacity:1}],
+      pulse: scale(1,1.14,1,1.14,1),
+      ripple: [{transform:'scale(.01)',opacity:.8},{transform:'scale(1)',opacity:0}],
+      stroke: [{strokeDashoffset:1},{strokeDashoffset:0}],
+      wipe: [{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],
+      flipIn: transform('perspective(640px) rotateY(-90deg)','perspective(640px) rotateY(0deg)'),
+      flipOut: [{opacity:1,transform:'perspective(640px) rotateY(0deg)'},{opacity:1,transform:'perspective(640px) rotateY(90deg)'}],
+      tilt: transform('perspective(640px) rotateY(0)','perspective(640px) rotateY(23deg) rotateX(10deg)',
+        'perspective(640px) rotateY(-20deg) rotateX(10deg)','perspective(640px) rotateY(0)'),
+      fall: [{transform:'translate(0,0)',opacity:0},
+        {transform:`translate(${x*.58}px,${y}px) rotate(140deg)`,opacity:1,offset:.37},
+        {transform:`translate(${x}px,100px) rotate(375deg)`,opacity:0}],
+      path: Array.from({length:41},(_,i)=>{
+        const t=i/40;
+        return { transform:`translate(${300*t-300}px,${-380*t*(1-t)}px)` };
+      }),
       pop: [{transform:'scale(.79)',opacity:0},{transform:'scale(1)',opacity:1}],
       spring: scale(.57,1.12,.965,1.01,1),
       glide: scale(.57,.88,.98,1),
@@ -238,9 +260,10 @@ export function animateScene(root,reduce) {
     }
     el.style.transformBox='fill-box';
     el.style.transformOrigin=kind==='draw'?'left center':'center';
-    const continuous=['ticker','spin','shimmer','shake','toast'].includes(kind);
+    const continuous=['ticker','spin','shimmer','shake','toast','fall','path','tilt','pulse','flipOut'].includes(kind);
     // Release the animated layer after landing, so small illustrations stay crisp.
-    const hold = ['dim','ticker','shimmer','toast'].includes(kind);
-    el.animate(frames,{ delay,duration,fill:hold?'both':'backwards',easing:continuous?'linear':'cubic-bezier(.21,.78,.28,1)' });
+    const hold = ['hide','flipOut','dim','ticker','shimmer','toast'].includes(kind);
+    const fill=kind==='flash'?'none':hold?'both':'backwards';
+    el.animate(frames,{ delay,duration,fill,easing:continuous?'linear':'cubic-bezier(.21,.78,.28,1)' });
   }
 }

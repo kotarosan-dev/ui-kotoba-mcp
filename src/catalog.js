@@ -1,7 +1,10 @@
+import { actions, charts, controls, effects, inputs } from './patterns.js';
+import { examples } from './examples.js';
+
 // A term carries its own Japanese cues. Regexes are authored here, never compiled from user input.
 // Related IDs are for comparison, not evidence that the original request matched another term.
-function term(id, ja, en, cues, definition, brief, related) {
-  return { id, ja, en, cues: cues.split('|'), definition, brief, related: related.split(' ') };
+function term(id, ja, en, cues, definition, brief, related, example = examples[id]) {
+  return { id, ja, en, cues: cues.split('|'), definition, brief, related: related.split(' '), example };
 }
 
 const components = [
@@ -21,12 +24,12 @@ const components = [
     '選択すると下端からシートを開く。下へのスワイプでも閉じるボタンでも戻れるようにする。',
     'side-panel modal fixed-footer'),
   term('modal', 'モーダルダイアログ', 'Modal dialog',
-    'モーダル|ダイアログ|真ん中に出す|中央に出る|ポップアップ|背景を触れなく|確認画面|確認ウィンドウ|確認を求める|modal|dialog|lightbox',
+    'モーダル|ダイアログ|真ん中に出す|中央に出る|ポップアップ|背景を触れなく|確認画面|確認ウィンドウ|確認を求める|modal|dialog',
     '処理を続ける前に、返答が必要な内容を手前に表示します。',
     '中央に確認画面を開き、背景の操作とフォーカス移動を止める。キャンセル、Esc、決定の後は元の位置に戻す。',
     'popover bottom-sheet side-panel'),
   term('popover', 'ポップオーバー', 'Popover',
-    '吹き出しメニュー|その場で選ぶ|押した場所の近く|ボタンのそば|ボタンの近く|小窓|三点メニュー|3点メニュー|点々メニュー|フローティングメニュー|context menu',
+    '吹き出しメニュー|その場で選ぶ|押した場所の近く|ボタンのそば|ボタンの近く|小窓|三点メニュー|3点メニュー|点々メニュー|フローティングメニュー',
     '押した場所の近くに、小さな操作面や追加情報を表示します。',
     'ボタンのそばに操作の候補を開き、画面外に出るときは上下を入れ替える。外側のクリックかEscで閉じる。',
     'tooltip modal navigation-drawer'),
@@ -51,7 +54,7 @@ const components = [
     '見出しボタンで本文を展開し、もう一度押すと閉じる。開閉状態を矢印とaria-expandedで伝える。',
     'tabs popover side-panel'),
   term('tabs', 'タブ切り替え', 'Tabs',
-    'タブ|見出しで切り替え|同じ場所で切り替え|切り替えタブ|タブ切替|tab bar|segmented control',
+    'タブ|見出しで切り替え|同じ場所で切り替え|切り替えタブ|タブ切替',
     '同じ領域に複数の内容を用意し、選んだ見出しの内容だけを見せます。',
     '見出しを押すと本文だけを切り替える。選択中の見出しに一本の下線を付け、矢印キーでも移動できるようにする。',
     'accordion carousel stepper'),
@@ -266,6 +269,13 @@ const visualization = [
     'node-graph filter-chips focus-dim'),
 ];
 
-export const catalog = [components, motion, behavior, visualization].flatMap((group, i) =>
-  group.map(entry => ({ ...entry, group: ['部品', '動き', '操作・配置', '図解'][i] })));
+const sections = [
+  ['部品', components, controls],
+  ['動き', motion, effects],
+  ['操作・配置', behavior, actions],
+  ['入力・選択', [], inputs],
+  ['図解', visualization, charts],
+];
+export const catalog = sections.flatMap(([group, base, rows]) =>
+  [...base, ...rows.map(row => term(...row))].map(entry => ({ ...entry, group })));
 export const byId = new Map(catalog.map(item => [item.id, item]));

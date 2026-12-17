@@ -36,7 +36,7 @@ export function createServer() {
     return result(data, first ? [
       ...data.candidates.map(summary), choices(first),
       (first.question ? '仮案（' + first.options[0] + '）' : '実装案') + ' ' + first.brief,
-      '動く見本  ' + first.preview,
+      '動く見本  ' + first.previewUrl,
     ] : ['該当する用語がありません。', data.question]);
   });
 
@@ -62,7 +62,7 @@ export function createServer() {
       const term = describe(id, intentKey(query ?? ''), choice);
       return result(term, [summary(term), choices(term),
         (term.question ? '仮案（' + term.options[0] + '）' : '実装案') + ' ' + term.brief,
-        '動く見本  ' + term.preview,
+        '動く見本  ' + term.previewUrl,
         '関連するID  ' + term.related.join(', ')]);
     } catch (err) {
       if (!(err instanceof RangeError)) throw err;

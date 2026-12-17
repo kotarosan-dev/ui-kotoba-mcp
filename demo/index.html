@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
+<meta name="description" content="「右からスッと」「数字がくるくる」。ふだんの日本語でUIの名前を探して、動く見本と実装用の依頼文を見比べられる辞典です。">
 <title>UIことば — 画面の動きと機能の逆引き辞典</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="./style.css">
@@ -14,7 +15,7 @@
     <svg aria-hidden="true" width="42" height="40" viewBox="0 0 42 40"><path fill="#ff775b" d="M18 13h15a7 7 0 0 1 7 7v6a7 7 0 0 1-7 7h-2v6l-8-6h-5a7 7 0 0 1-7-7v-6a7 7 0 0 1 7-7"/><path fill="#3445ed" d="M10 2h12a9 9 0 0 1 9 9v6a9 9 0 0 1-9 9h-7l-9 6v-7q-5-2-5-8v-6a9 9 0 0 1 9-9"/><path d="M10 12v4m6-7v10m6-7v4" stroke="white" stroke-width="2.6" stroke-linecap="round"/></svg>
     <strong>UIことば</strong>
   </a>
-  <button id="browse" aria-haspopup="dialog"><span data-icon="grid"></span>用語一覧 <span id="count"></span></button>
+  <button id="browse" aria-haspopup="dialog"><span data-icon="grid"></span>事例一覧 <span id="count"></span></button>
   <a class="repo" href="https://github.com/kotarosan-dev/ui-kotoba-mcp" target="_blank" rel="noopener noreferrer">GitHub<span data-icon="external"></span></a>
 </nav></header>
 <main>
@@ -25,7 +26,9 @@
       <input type="search" id="query" maxlength="500" aria-label="画面の動きや機能を検索" placeholder="どんなふうに動かしたい？" required autocomplete="off">
       <button type="submit" aria-label="調べる">調べる<span data-icon="arrow"></span></button>
     </form>
-    <div id="samples" aria-label="検索例"></div>
+    <div class="examples"><div id="samples" aria-label="検索例"></div>
+      <button id="shuffle" aria-label="検索例を入れ替える" title="検索例を入れ替える"><span data-icon="shuffle"></span></button>
+    </div>
   </section>
   <p id="status" class="sr" aria-live="polite"></p>
   <section id="no-hit" hidden><h2>ぴったりの用語が見つかりません</h2><p>場所や動作を加えてみてください。例えば「下から詳細を出す」「順番にふわっと表示」。</p><button id="all">用語一覧から探す</button></section>
@@ -36,7 +39,10 @@
       <span id="still" hidden>動きを減らして表示中</span>
     </div>
     <div class="detail">
-      <div class="kicker"><span id="category"></span><span id="english" lang="en"></span></div>
+      <div class="kicker"><span id="category"></span><span id="english" lang="en"></span>
+        <button id="share" aria-label="この見本のリンクをコピー" title="この見本のリンクをコピー"><span data-icon="link"></span><span id="share-label">リンク</span></button>
+      </div>
+      <input type="text" readonly hidden id="share-url" aria-label="この見本のURL">
       <h2 id="term"></h2>
       <p id="definition"></p>
       <fieldset id="options" hidden><legend id="question"></legend><div id="modes"></div></fieldset>
@@ -52,8 +58,10 @@
   </section>
 </main>
 <dialog id="catalogue" aria-labelledby="list-title">
-  <div class="dhead"><h2 id="list-title">用語一覧</h2><button id="close" aria-label="一覧を閉じる" data-icon="close"></button></div>
+  <div class="dhead"><h2 id="list-title">事例一覧 <small id="match-count" aria-live="polite"></small></h2><button id="close" aria-label="一覧を閉じる" data-icon="close"></button></div>
+  <label class="locate"><span data-icon="search"></span><input type="search" id="refine" maxlength="100" placeholder="例文・日本語名・英語名で絞り込む" aria-label="事例を絞り込む"></label>
   <div id="filters"></div><div id="directory"></div>
+  <p id="no-entries" hidden>当てはまる事例がありません。別の言葉や分類を試してください。</p>
 </dialog>
 <script type="module" src="./app.js"></script>
 </body>

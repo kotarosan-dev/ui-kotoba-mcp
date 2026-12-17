@@ -30,6 +30,7 @@ test('stdio discovery → search → compare → choose → invalid calls → re
   assert.match(spec.structuredContent.brief, /左端.*重ね/);
   assert.equal(spec.structuredContent.question, null);
   assert.equal(spec.structuredContent.preview, 'docs/ui-kotoba.html#side-panel?from=left&option=2');
+  assert.equal(spec.structuredContent.previewUrl, 'https://kotarosan-dev.github.io/ui-kotoba-mcp/#side-panel?from=left&option=2');
 
   for (const [name, args] of [
     ['search_ui_terms', { query: '   ' }], ['search_ui_terms', { query: '字'.repeat(501) }],
@@ -41,7 +42,8 @@ test('stdio discovery → search → compare → choose → invalid calls → re
     assert.equal(r.isError, true, name);
   }
   assert.equal((await call('list_ui_terms', {})).structuredContent.terms.length, catalog.length);
-  assert.equal((await call('list_ui_terms', {group:'図解'})).structuredContent.terms.length, 2);
+  assert.equal((await call('list_ui_terms', {group:'図解'})).structuredContent.terms.length, 8);
+  assert.equal((await call('list_ui_terms', {group:'入力・選択'})).structuredContent.terms.length, 14);
   assert.equal((await call('search_ui_terms', {query:'おにぎり'})).structuredContent.status, 'no_match');
   assert.equal((await call('get_ui_spec', {id:first.id})).structuredContent.selected, null);
 });
