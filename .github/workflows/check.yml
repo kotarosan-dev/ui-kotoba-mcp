@@ -23,3 +23,29 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run check
       - run: cmp dist/ui-kotoba.html docs/ui-kotoba.html
+      - name: Prepare the standalone page
+        if: github.event_name == 'push' && matrix.node == 24
+        run: mkdir site && cp dist/ui-kotoba.html site/index.html
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: github.event_name == 'push' && matrix.node == 24
+        with:
+          path: site
+
+  pages:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'kotarosan-dev/ui-kotoba-mcp'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the verified HTML
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

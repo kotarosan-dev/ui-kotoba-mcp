@@ -1,5 +1,7 @@
 # UIことば MCP
 
+**[ブラウザで動く辞典を試す](https://kotarosan-dev.github.io/ui-kotoba-mcp/)**　ダウンロードやMCPの設定は不要です。
+
 「右からスッと出てほしい」「アイコンがぎゅっと集まる」。そんな日本語から、**画面の部品や動きの名前を探し、見本を見ながら実装用の依頼文を作る**ツールです。
 
 [動く辞典をダウンロード](https://github.com/kotarosan-dev/ui-kotoba-mcp/raw/refs/heads/main/docs/ui-kotoba.html) ｜ [MCPの設定](#setup) ｜ [用語を追加する](docs/architecture.md)
@@ -10,7 +12,7 @@
 
 ## 最初に試す
 
-1. 上のリンクで `ui-kotoba.html` を保存し、ブラウザで開きます。リポジトリをダウンロードした場合は [docs/ui-kotoba.html](docs/ui-kotoba.html) を開きます。
+1. [UIことばを開きます](https://kotarosan-dev.github.io/ui-kotoba-mcp/)。オフラインで使いたい場合は、上のダウンロードリンクからHTMLを保存して開きます。
 2. 「右からスッとパネルが出てくる」と入力して「調べる」を押します。
 3. 「操作できる」と「閉じるまで待つ」を切り替えます。背景の扱いと、右側の依頼文が一緒に変わります。
 4. 「コピー」で依頼文を取り出します。似た言葉も下の見本から比べられます。
@@ -97,6 +99,6 @@ npm run demo:docs
 
 `check` は検索・MCP接続・見本のテストを実行し、`dist/ui-kotoba.html` を作ります。変更を配布する前に `demo:docs` で配布用HTMLも再生成します。詳しくは[辞書のしくみ](docs/architecture.md)と[テストの観点](docs/testing.md)をご覧ください。
 
-**English** — A local MCP server and an offline visual glossary for turning casual Japanese UI requests into design terms, motion examples and implementation briefs. [Download the HTML demo](https://github.com/kotarosan-dev/ui-kotoba-mcp/raw/refs/heads/main/docs/ui-kotoba.html) or follow the [setup commands above](#setup). Search and explanations are Japanese-first.
+**English** — A local MCP server and a visual glossary for turning casual Japanese UI requests into design terms, motion examples and implementation briefs. [Try the live demo](https://kotarosan-dev.github.io/ui-kotoba-mcp/) or follow the [setup commands above](#setup). Search and explanations are Japanese-first.
 
 [MIT License](LICENSE)
