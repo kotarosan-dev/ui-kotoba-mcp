@@ -1,0 +1,15 @@
+/node_modules/
+/dist/
+/coverage/
+*.log
+.env*
+.DS_Store
+*.local
+Thumbs.db
+.vscode/
+.idea/
+*.key
+*.pem
+*.secret
+*.har
+.npmrc

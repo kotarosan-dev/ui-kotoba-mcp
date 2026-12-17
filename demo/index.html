@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>UIことば — 画面の動きと機能の逆引き辞典</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><nav aria-label="メイン">
+  <a href="#home" id="home" aria-label="UIことばの最初の見本へ">
+    <svg aria-hidden="true" width="42" height="40" viewBox="0 0 42 40"><path fill="#ff775b" d="M18 13h15a7 7 0 0 1 7 7v6a7 7 0 0 1-7 7h-2v6l-8-6h-5a7 7 0 0 1-7-7v-6a7 7 0 0 1 7-7"/><path fill="#3445ed" d="M10 2h12a9 9 0 0 1 9 9v6a9 9 0 0 1-9 9h-7l-9 6v-7q-5-2-5-8v-6a9 9 0 0 1 9-9"/><path d="M10 12v4m6-7v10m6-7v4" stroke="white" stroke-width="2.6" stroke-linecap="round"/></svg>
+    <strong>UIことば</strong>
+  </a>
+  <button id="browse" aria-haspopup="dialog"><span data-icon="grid"></span>用語一覧 <span id="count"></span></button>
+  <a class="repo" href="https://github.com/kotarosan-dev/ui-kotoba-mcp" target="_blank" rel="noopener noreferrer">GitHub<span data-icon="external"></span></a>
+</nav></header>
+<main>
+  <section class="intro" aria-labelledby="title">
+    <h1 id="title">あの動き、<span>なんて呼ぶ？<svg width="39" height="32" viewBox="0 0 39 32" aria-hidden="true"><path d="M4 17 9 3m6 19L29 9m-7 20 13-3" fill="none" stroke="#fa7456" stroke-linecap="round" stroke-width="4"/></svg></span></h1>
+    <form id="search" role="search">
+      <span data-icon="search"></span>
+      <input type="search" id="query" maxlength="500" aria-label="画面の動きや機能を検索" placeholder="どんなふうに動かしたい？" required autocomplete="off">
+      <button type="submit" aria-label="調べる">調べる<span data-icon="arrow"></span></button>
+    </form>
+    <div id="samples" aria-label="検索例"></div>
+  </section>
+  <p id="status" class="sr" aria-live="polite"></p>
+  <section id="no-hit" hidden><h2>ぴったりの用語が見つかりません</h2><p>場所や動作を加えてみてください。例えば「下から詳細を出す」「順番にふわっと表示」。</p><button id="all">用語一覧から探す</button></section>
+  <section id="answer" aria-labelledby="term">
+    <div class="stage">
+      <div id="scene" aria-hidden="true"></div>
+      <button id="replay" aria-label="もう一度"><span data-icon="replay"></span>もう一度</button>
+      <span id="still" hidden>動きを減らして表示中</span>
+    </div>
+    <div class="detail">
+      <div class="kicker"><span id="category"></span><span id="english" lang="en"></span></div>
+      <h2 id="term"></h2>
+      <p id="definition"></p>
+      <fieldset id="options" hidden><legend id="question"></legend><div id="modes"></div></fieldset>
+      <div id="brief-block">
+        <div class="brief-head"><h3>実装用の依頼文</h3><button id="copy"><span data-icon="copy"></span><span id="copy-label">コピー</span></button></div>
+        <p id="brief" tabindex="0"></p>
+      </div>
+    </div>
+  </section>
+  <section id="related" aria-labelledby="other-title">
+    <h2 id="other-title">似た用語と比べる</h2>
+    <div id="others"></div>
+  </section>
+</main>
+<dialog id="catalogue" aria-labelledby="list-title">
+  <div class="dhead"><h2 id="list-title">用語一覧</h2><button id="close" aria-label="一覧を閉じる" data-icon="close"></button></div>
+  <div id="filters"></div><div id="directory"></div>
+</dialog>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

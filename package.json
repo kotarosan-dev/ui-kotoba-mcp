@@ -1,0 +1,33 @@
+{
+  "name": "ui-kotoba-mcp",
+  "version": "1.0.0",
+  "description": "日本語からUI部品、動き、操作の名前を探すローカルMCPサーバーと動く辞典",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kotarosan-dev/ui-kotoba-mcp.git"
+  },
+  "bin": {
+    "ui-kotoba-mcp": "bin/ui-kotoba.js"
+  },
+  "scripts": {
+    "start": "node bin/ui-kotoba.js",
+    "demo": "node scripts/build-demo.js",
+    "demo:docs": "node scripts/build-demo.js --docs",
+    "test": "node --test",
+    "check": "npm test && npm run demo"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.5.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.5.0",
+    "esbuild": "0.28.2"
+  }
+}
