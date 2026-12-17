@@ -12,6 +12,8 @@ export function extraScene(id, draw) {
   const box = (x,y) => rect(x-10,y-10,20,20,grey,5)+rect(x-8,y-8,16,16,white,3);
   const field = (x,y,w,stroke=grey) => rect(x,y,w,48,stroke,10)+rect(x+2,y+2,w-4,44,white,8);
   const fade = (s,t=300,d=480) => fx(s,'fade',t,d);
+  // Keep the starting state visible when explaining a change of position.
+  const pan = (s,x,y,t,d) => fx(s,'pan',t,d,x,y);
   const early = (s,t=400,d=260) => once(s,'hide',t,d);
   const plus = (x,y) => dot(x,y,24,blue)+group(x,y,line('M-9 0h18M0 -9v18',white,3));
   const photo = (x,y,k) => group(x,y,rect(0,0,236,144,'#a3d9ff',13)+dot(174,40,22,yellow)+
@@ -66,9 +68,9 @@ export function extraScene(id, draw) {
       return panel(84,111,352,130)+many(4,i=>move(group(146+i*55,175,avatar(i),.89),26,0,160+i*94,430))+
         show(dot(368,175,38,white)+dot(368,175,34,blue)+text(368,181,'+3',19,white),690);
     case 'split-pane':
-      return windowFrame()+many(3,i=>row(92,115+i*54,i,99))+move(
-        rect(231,87,197,207,white,3)+rect(231,87,3,207,blue)+rect(226,162,13,44,blue,5)+
-        text(232,189,'↔',15,white)+lines(254,126,150,6),68,0,310,780);
+      return windowFrame()+many(3,i=>row(92,115+i*54,i,99))+pan(
+        rect(231,87,3,207,blue)+rect(226,162,13,44,blue,5)+
+        text(232,189,'↔',15,white)+lines(254,126,115,6),60,0,430,990);
   }
 
   const form = title => panel(86,69,348,210)+label(116,115,title,17);
@@ -98,11 +100,12 @@ export function extraScene(id, draw) {
         early(center(192,'1',29),250,120)+move(center(192,'2',29),0,22,365,250);
     case 'date-picker': case 'date-range': {
       const range = id==='date-range';
+      const selectedDay = (x,day,delay) => show(dot(x,180,16,blue)+text(x,185,day,14,white),delay);
       return panel(94,36,332,276)+center(78,'2026年  6月',18)+arrow(390,73)+line('M136 68l-6 5 6 5',dark,2)+
         many(7,i=>text(134+42*i,115,'月火水木金土日'[i],13,dark))+
-        (range ? fx(rect(175,164,168,32,'#dbe1ff',0),'draw',350,500)+show(dot(344,180,16,blue),740) : '')+
-        show(dot(176,180,16,blue),230)+many(30,i=>text(134+i%7*42,152+Math.floor(i/7)*33,i+1,14,
-          (i===8||(i===12&&range))?white:ink));
+        (range ? fx(rect(176,164,168,32,'#dbe1ff',0),'draw',470,550) : '')+
+        many(30,i=>text(134+i%7*42,152+Math.floor(i/7)*33,i+1,14))+
+        selectedDay(176,9,260)+(range ? selectedDay(344,13,890) : '');
     }
     case 'dropzone':
       return panel(83,67,354,217)+
@@ -135,17 +138,20 @@ export function extraScene(id, draw) {
     case 'table-sort': case 'column-pin': case 'bulk-actions': {
       const pinned=id==='column-pin', bulk=id==='bulk-actions';
       const data=[['Café','¥ 300','4点'],['Milk','¥ 240','6点'],['Tea','¥ 180','3点']];
+      const columns = s=>pinned ? pan(s,46,0,510,1060) : s;
       const head=rect(95,87,330,40,tint,6)+label(146,113,'品名',14,dark)+
-        label(244,113,'金額',14,dark)+label(354,113,'在庫',14,dark);
+        columns(label(241,113,'金額',14,dark)+label(341,113,'在庫',14,dark));
       return panel(78,66,364,226)+head+
-        (pinned?rect(210,87,2,180,blue,0):bulk?move(tile(106,41,307,'2件を選択　／　一括変更'),0,-24):show(label(279,114,'↓',18,blue)))+
+        (pinned?rect(210,87,2,180,blue,0)+rect(221,271,199,5,pale)+pan(rect(277,271,142,5,grey),-56,0,510,1060):
+          bulk?move(tile(106,41,307,'2件を選択　／　一括変更'),0,-24):show(label(279,114,'↓',18,blue),400))+
         data.map(([s,n,a],i)=>{
           const y=162+i*46;
-          const values=label(240,y,n,16)+label(355,y,a,16);
+          const values=label(238,y,n,16)+label(341,y,a,16);
           const name=label(146,y,s,15);
-          if(pinned)return name+move(values,56,0,290,630);
+          if(pinned)return name+columns(values);
           if(bulk)return name+values+box(120,y-5)+(i<2?show(tick(120,y-5),60+i*200):'');
-          return move(name+values,0,(2-2*i)*46,325,720);
+          const highlight=i===2?rect(95,y-24,330,36,'#e4f9f3',6):'';
+          return pan(highlight+name+values,0,i===2?-92:46,500,890);
         }).join('');
     }
     case 'tree-view':
@@ -216,7 +222,7 @@ export function extraScene(id, draw) {
       return ['未着手','進行中','完了'].map((s,i)=>rect(48+i*145,70,134,212,'#f9faff',14)+
         text(115+i*145,104,s,16)+rect(63+i*145,118,104,4,colors[i])).join('')+
         panel(64,204,102,53,8)+text(115,236,'公開準備',14)+
-        move(panel(209,137,102,53,8)+text(260,169,'動作確認',14),-145,0,255,1120);
+        pan(panel(209,137,102,53,8)+text(260,169,'動作確認',14),-145,0,500,1120);
     case 'gantt':
       return panel(47,56,426,231)+many(5,i=>text(190+57*i,93,6+i+'月',13,dark)+rect(160+57*i,109,1,158,pale))+
         ['設計','開発','試験','公開'].map((s,i)=>label(78,136+i*38,s,15)+

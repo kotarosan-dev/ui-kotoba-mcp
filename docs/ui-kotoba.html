@@ -1501,6 +1501,7 @@ dialog::backdrop{background:#14153359}
     const box = (x, y) => rect2(x - 10, y - 10, 20, 20, grey2, 5) + rect2(x - 8, y - 8, 16, 16, white2, 3);
     const field = (x, y, w, stroke = grey2) => rect2(x, y, w, 48, stroke, 10) + rect2(x + 2, y + 2, w - 4, 44, white2, 8);
     const fade = (s, t = 300, d = 480) => fx2(s, "fade", t, d);
+    const pan = (s, x, y, t, d) => fx2(s, "pan", t, d, x, y);
     const early = (s, t = 400, d = 260) => once(s, "hide", t, d);
     const plus = (x, y) => dot2(x, y, 24, blue2) + group2(x, y, line2("M-9 0h18M0 -9v18", white2, 3));
     const photo = (x, y, k) => group2(x, y, rect2(0, 0, 236, 144, "#a3d9ff", 13) + dot2(174, 40, 22, yellow2) + path2("M0 114L85 38L192 144H13Q0 144 0 131Z", blue2) + path2("M74 144L165 75 236 122V131Q236 144 223 144Z", mint2), k);
@@ -1543,12 +1544,12 @@ dialog::backdrop{background:#14153359}
       case "avatar-group":
         return panel2(84, 111, 352, 130) + many2(4, (i) => move2(group2(146 + i * 55, 175, avatar2(i), 0.89), 26, 0, 160 + i * 94, 430)) + show3(dot2(368, 175, 38, white2) + dot2(368, 175, 34, blue2) + text(368, 181, "+3", 19, white2), 690);
       case "split-pane":
-        return windowFrame2() + many2(3, (i) => row2(92, 115 + i * 54, i, 99)) + move2(
-          rect2(231, 87, 197, 207, white2, 3) + rect2(231, 87, 3, 207, blue2) + rect2(226, 162, 13, 44, blue2, 5) + text(232, 189, "↔", 15, white2) + lines2(254, 126, 150, 6),
-          68,
+        return windowFrame2() + many2(3, (i) => row2(92, 115 + i * 54, i, 99)) + pan(
+          rect2(231, 87, 3, 207, blue2) + rect2(226, 162, 13, 44, blue2, 5) + text(232, 189, "↔", 15, white2) + lines2(254, 126, 115, 6),
+          60,
           0,
-          310,
-          780
+          430,
+          990
         );
     }
     const form = (title) => panel2(86, 69, 348, 210) + label2(116, 115, title, 17);
@@ -1574,13 +1575,8 @@ dialog::backdrop{background:#14153359}
       case "date-picker":
       case "date-range": {
         const range = id === "date-range";
-        return panel2(94, 36, 332, 276) + center2(78, "2026年  6月", 18) + arrow(390, 73) + line2("M136 68l-6 5 6 5", dark, 2) + many2(7, (i) => text(134 + 42 * i, 115, "月火水木金土日"[i], 13, dark)) + (range ? fx2(rect2(175, 164, 168, 32, "#dbe1ff", 0), "draw", 350, 500) + show3(dot2(344, 180, 16, blue2), 740) : "") + show3(dot2(176, 180, 16, blue2), 230) + many2(30, (i) => text(
-          134 + i % 7 * 42,
-          152 + Math.floor(i / 7) * 33,
-          i + 1,
-          14,
-          i === 8 || i === 12 && range ? white2 : ink2
-        ));
+        const selectedDay = (x, day, delay) => show3(dot2(x, 180, 16, blue2) + text(x, 185, day, 14, white2), delay);
+        return panel2(94, 36, 332, 276) + center2(78, "2026年  6月", 18) + arrow(390, 73) + line2("M136 68l-6 5 6 5", dark, 2) + many2(7, (i) => text(134 + 42 * i, 115, "月火水木金土日"[i], 13, dark)) + (range ? fx2(rect2(176, 164, 168, 32, "#dbe1ff", 0), "draw", 470, 550) : "") + many2(30, (i) => text(134 + i % 7 * 42, 152 + Math.floor(i / 7) * 33, i + 1, 14)) + selectedDay(176, 9, 260) + (range ? selectedDay(344, 13, 890) : "");
       }
       case "dropzone":
         return panel2(83, 67, 354, 217) + '<rect x="102" y="85" width="316" height="180" rx="15" fill="#edf0ff" stroke="#4454ed" stroke-width="2" stroke-dasharray="7 5"/>' + move2(path2("M234 111h36l16 16v49h-52Z", blue2) + line2("M270 111v16h16M247 142h25M247 153h16", white2), -138, -68, 130, 680) + early(center2(220, "ここにファイルをドロップ", 16, dark), 720, 190) + fade(center2(220, "資料.pdf を追加しました", 16, green), 910);
@@ -1604,14 +1600,16 @@ dialog::backdrop{background:#14153359}
       case "bulk-actions": {
         const pinned = id === "column-pin", bulk = id === "bulk-actions";
         const data = [["Café", "¥ 300", "4点"], ["Milk", "¥ 240", "6点"], ["Tea", "¥ 180", "3点"]];
-        const head = rect2(95, 87, 330, 40, tint, 6) + label2(146, 113, "品名", 14, dark) + label2(244, 113, "金額", 14, dark) + label2(354, 113, "在庫", 14, dark);
-        return panel2(78, 66, 364, 226) + head + (pinned ? rect2(210, 87, 2, 180, blue2, 0) : bulk ? move2(tile(106, 41, 307, "2件を選択　／　一括変更"), 0, -24) : show3(label2(279, 114, "↓", 18, blue2))) + data.map(([s, n, a], i) => {
+        const columns = (s) => pinned ? pan(s, 46, 0, 510, 1060) : s;
+        const head = rect2(95, 87, 330, 40, tint, 6) + label2(146, 113, "品名", 14, dark) + columns(label2(241, 113, "金額", 14, dark) + label2(341, 113, "在庫", 14, dark));
+        return panel2(78, 66, 364, 226) + head + (pinned ? rect2(210, 87, 2, 180, blue2, 0) + rect2(221, 271, 199, 5, pale2) + pan(rect2(277, 271, 142, 5, grey2), -56, 0, 510, 1060) : bulk ? move2(tile(106, 41, 307, "2件を選択　／　一括変更"), 0, -24) : show3(label2(279, 114, "↓", 18, blue2), 400)) + data.map(([s, n, a], i) => {
           const y = 162 + i * 46;
-          const values = label2(240, y, n, 16) + label2(355, y, a, 16);
+          const values = label2(238, y, n, 16) + label2(341, y, a, 16);
           const name = label2(146, y, s, 15);
-          if (pinned) return name + move2(values, 56, 0, 290, 630);
+          if (pinned) return name + columns(values);
           if (bulk) return name + values + box(120, y - 5) + (i < 2 ? show3(tick(120, y - 5), 60 + i * 200) : "");
-          return move2(name + values, 0, (2 - 2 * i) * 46, 325, 720);
+          const highlight = i === 2 ? rect2(95, y - 24, 330, 36, "#e4f9f3", 6) : "";
+          return pan(highlight + name + values, 0, i === 2 ? -92 : 46, 500, 890);
         }).join("");
       }
       case "tree-view":
@@ -1670,7 +1668,7 @@ dialog::backdrop{background:#14153359}
       case "timeline":
         return panel2(98, 43, 324, 264) + rect2(145, 92, 3, 164, grey2, 1) + ["相談", "試作", "公開"].map((s, i) => move2(dot2(146, 93 + i * 81, 10, colors[i]) + label2(180, 99 + i * 81, "6月" + [3, 12, 25][i] + "日", 14, dark) + label2(276, 99 + i * 81, s, 18), 32, 0, 170 + i * 210, 435)).join("");
       case "kanban":
-        return ["未着手", "進行中", "完了"].map((s, i) => rect2(48 + i * 145, 70, 134, 212, "#f9faff", 14) + text(115 + i * 145, 104, s, 16) + rect2(63 + i * 145, 118, 104, 4, colors[i])).join("") + panel2(64, 204, 102, 53, 8) + text(115, 236, "公開準備", 14) + move2(panel2(209, 137, 102, 53, 8) + text(260, 169, "動作確認", 14), -145, 0, 255, 1120);
+        return ["未着手", "進行中", "完了"].map((s, i) => rect2(48 + i * 145, 70, 134, 212, "#f9faff", 14) + text(115 + i * 145, 104, s, 16) + rect2(63 + i * 145, 118, 104, 4, colors[i])).join("") + panel2(64, 204, 102, 53, 8) + text(115, 236, "公開準備", 14) + pan(panel2(209, 137, 102, 53, 8) + text(260, 169, "動作確認", 14), -145, 0, 500, 1120);
       case "gantt":
         return panel2(47, 56, 426, 231) + many2(5, (i) => text(190 + 57 * i, 93, 6 + i + "月", 13, dark) + rect2(160 + 57 * i, 109, 1, 158, pale2)) + ["設計", "開発", "試験", "公開"].map((s, i) => label2(78, 136 + i * 38, s, 15) + fx2(rect2(162 + [0, 46, 170, 228][i], 122 + i * 38, [65, 151, 75, 48][i], 18, colors[i], 5), "draw", 180 + i * 138, 720)).join("") + fade(rect2(310, 100, 2, 170, ink2, 1), 1050);
       case "heatmap": {
@@ -1936,6 +1934,7 @@ dialog::backdrop{background:#14153359}
       const transform = (...values) => values.map((transform2) => ({ transform: transform2 }));
       const scale = (...values) => transform(...values.map((n) => "scale(" + n + ")"));
       const effects2 = {
+        pan: transform(`translate(${x}px,${y}px)`, "translate(0,0)"),
         move: [{ transform: `translate(${x}px,${y}px)`, opacity: 0 }, { transform: "translate(0,0)", opacity: 1 }],
         fade: [{ opacity: 0 }, { opacity: 1 }],
         hide: [{ opacity: 1 }, { opacity: 0 }],

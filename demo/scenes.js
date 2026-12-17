@@ -218,6 +218,7 @@ export function animateScene(root,reduce) {
     const transform = (...values) => values.map(transform=>({transform}));
     const scale = (...values) => transform(...values.map(n=>'scale('+n+')'));
     const effects = {
+      pan: transform(`translate(${x}px,${y}px)`, 'translate(0,0)'),
       move: [{ transform:`translate(${x}px,${y}px)`,opacity:0 }, { transform:'translate(0,0)',opacity:1 }],
       fade: [{opacity:0},{opacity:1}],
       hide: [{opacity:1},{opacity:0}],
